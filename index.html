@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성탄 선물교환식</title>
+<meta name="description" content="성탄 선물교환식: 나의 특징 카드를 쓰고, 서로의 카드를 뽑아 선물을 준비해요.">
+<meta name="claude:search" content="교회 성탄절 선물교환식을 위한 마니또 뽑기 웹페이지 가안입니다. 참가자가 이름 대신 자신의 특징 세 가지와 받고 싶은 선물을 카드로 적고, 뽑기 단계에서 엎어진 카드를 뒤집어 선물할 사람의 특징 카드를 받습니다. 빨강과 초록, 금색의 크리스마스 카드 디자인이며 뽑기가 시작된 뒤에도 늦게 온 사람이 참가할 수 있고, 관리자 화면, 익명 쪽지, 성탄절 공개, 연도별 기록이 있습니다. 시크릿 산타, 마니또, 선물 교환 추첨이라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf3,#140f0e);--ink:light-dark(#2a1512,#f6ece6);--soft:light-dark(#7a5a52,#c9b2aa);
+--red:#c4122f;--redd:light-dark(#9e0d25,#7c0a1d);--pine:light-dark(#0f5a3a,#2f8a62);--gold:#f0b93a;
+--card:light-dark(#ffffff,#221917);--line:light-dark(#ecdcd2,#3a2b27);--field:light-dark(#fff,#1b1412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 18px;cursor:pointer;font-family:Jua,sans-serif;font-size:17px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);color:#fff}.pri:hover{background:var(--redd)}
+.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.grn{background:var(--pine);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 0}
+
+
+/* hero */
+#hero{background:var(--red);color:#fff;position:relative;overflow:hidden;padding-bottom:0}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:end}
+#hero h1{font-size:clamp(36px,6vw,56px)}
+#hero p{max-width:34em;opacity:.95;margin:12px 0 18px}
+#hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){#hero .wrap{grid-template-columns:1fr}#hero svg{max-height:220px}}
+nav{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0}
+nav a{flex:none;color:#fff;text-decoration:none;font-family:Jua,sans-serif;font-size:17px;padding:10px 16px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.12)}
+nav a.on{background:var(--bg);color:var(--red)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 8px}
+.step{border-radius:14px;padding:12px 14px;background:var(--card);border:2px solid var(--line)}
+.step b{font-family:Jua,sans-serif;font-size:18px;display:block}
+.step small{color:var(--soft)}
+.step.now{border-color:var(--red);background:var(--red);color:#fff}.step.now small{color:#ffe7c7}
+.step.done{opacity:.6}
+@media(max-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px)}
+.panel h2{font-size:28px;margin-bottom:6px}
+.big{font-family:Jua,sans-serif;font-size:44px;line-height:1;color:var(--red)}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0 4px}
+.stats div span{display:block;color:var(--soft);font-size:14px}
+.msg{margin-top:12px;padding:10px 14px;border-radius:12px;background:light-dark(#fde8ea,#3a1419);display:none}
+.msg.ok{background:light-dark(#e3f3ea,#12301f)}
+.msg.show{display:block}
+
+/* gift card */
+.gc{--c:var(--red);background:var(--card);border-radius:18px;border:2px solid var(--line);overflow:hidden;box-shadow:0 10px 24px rgba(60,10,10,.12)}
+.gc .top{background:var(--c);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:relative}
+.gc .top::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:14px;margin-left:-7px;background:var(--gold);opacity:.9}
+.gc .top h3{font-size:22px;position:relative;z-index:1;background:var(--c);padding-right:8px}
+.gc .top em{font-style:normal;font-family:Jua,sans-serif;position:relative;z-index:1;background:var(--c);padding-left:8px}
+.gc .body{padding:16px 18px}
+.gc ol{margin:0 0 12px;padding-left:22px}
+.gc ol li{margin:4px 0;font-size:17px}
+.gc dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.gc dt{color:var(--soft)}.gc dd{margin:0}
+.gc .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:light-dark(#fff4dc,#2d2414);font-size:15px}
+.c-red{--c:#c4122f}.c-green{--c:#0f5a3a}.c-gold{--c:#b07d12}.c-snow{--c:#5a6f86}
+
+/* draw */
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin:16px 0}
+.back{aspect-ratio:3/4;border-radius:14px;border:0;padding:0;background:
+ linear-gradient(90deg,transparent 44%,var(--gold) 44% 56%,transparent 56%),
+ linear-gradient(0deg,transparent 44%,var(--gold) 44% 56%,transparent 56%),var(--red);
+ box-shadow:0 6px 0 var(--redd);transition:transform .2s;color:#fff;font-family:Jua,sans-serif;font-size:20px}
+.back:nth-child(3n+2){background:linear-gradient(90deg,transparent 44%,var(--gold) 44% 56%,transparent 56%),linear-gradient(0deg,transparent 44%,var(--gold) 44% 56%,transparent 56%),var(--pine);box-shadow:0 6px 0 #083a25}
+.back:hover:not(:disabled){transform:translateY(-6px) rotate(-2deg)}
+.flip{animation:flip .6s ease both}.back.flip:disabled{opacity:1}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.shuffle .back{animation:jig .5s ease-in-out infinite alternate}
+.shuffle .back:nth-child(odd){animation-delay:.15s}
+@keyframes jig{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.flip,.shuffle .back{animation:none}.back{transition:none}}
+
+/* lists */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:400}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;background:var(--line)}
+.tag.y{background:var(--pine);color:#fff}
+.x{min-height:36px;font-size:14px;padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.chain{display:flex;flex-direction:column;gap:8px}
+.chain div{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.chain div i{font-style:normal;color:var(--red);text-align:center;font-family:Jua,sans-serif;font-size:22px}
+.notes p{margin:8px 0;padding:10px 14px;background:light-dark(#fff4dc,#2d2414);border-radius:12px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills label{margin:0;font-weight:400}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);cursor:pointer}
+.pills span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c)}
+.pills input:checked+span{border-color:var(--ink)}
+.pills input:focus-visible+span{outline:3px solid var(--gold)}
+[hidden]{display:none!important}
+footer{background:var(--pine);color:#eaf5ee;font-size:14px}
+footer p{margin:4px 0}
+.view h2.title{font-size:clamp(30px,4.5vw,42px);margin-bottom:8px}
+.lead{color:var(--soft);margin:0 0 18px;max-width:40em}
+</style>
+</head>
+<body>
+
+
+<header id="hero" class="band">
+  <div class="wrap">
+    <div>
+      <h1>성탄 선물교환식</h1>
+      <p>이름 대신 나를 알아볼 수 있는 특징을 카드에 적어 주세요. 서로의 카드를 뽑아 그 사람을 위한 선물을 준비하고, 성탄절에 누가 누구의 산타였는지 함께 공개해요.</p>
+    </div>
+    <svg viewBox="0 0 560 250" role="img" aria-label="줄에 매달린 선물 카드와 그 아래 선물 상자 그림">
+      <path d="M0 40 Q280 120 560 40" fill="none" stroke="#f6dcb0" stroke-width="3"/>
+      <g>
+        <g transform="translate(60 52) rotate(-8)"><rect x="-4" y="-6" width="8" height="12" rx="2" fill="#f0b93a"/><rect x="-36" y="6" width="72" height="96" rx="10" fill="#fff"/><rect x="-36" y="6" width="72" height="30" rx="10" fill="#0f5a3a"/><rect x="-36" y="26" width="72" height="10" fill="#0f5a3a"/><rect x="-24" y="48" width="48" height="6" rx="3" fill="#e6cfc4"/><rect x="-24" y="62" width="38" height="6" rx="3" fill="#e6cfc4"/><rect x="-24" y="76" width="44" height="6" rx="3" fill="#e6cfc4"/></g>
+        <g transform="translate(170 78) rotate(4)"><rect x="-4" y="-6" width="8" height="12" rx="2" fill="#f0b93a"/><rect x="-38" y="6" width="76" height="100" rx="10" fill="#7c0a1d"/><rect x="-6" y="6" width="12" height="100" fill="#f0b93a"/><rect x="-38" y="50" width="76" height="12" fill="#f0b93a"/></g>
+        <g transform="translate(290 86) rotate(-3)"><rect x="-4" y="-6" width="8" height="12" rx="2" fill="#f0b93a"/><rect x="-38" y="6" width="76" height="100" rx="10" fill="#fff"/><rect x="-38" y="6" width="76" height="30" rx="10" fill="#c4122f"/><rect x="-38" y="26" width="76" height="10" fill="#c4122f"/><circle cx="0" cy="21" r="7" fill="#f0b93a"/><rect x="-26" y="50" width="52" height="6" rx="3" fill="#e6cfc4"/><rect x="-26" y="64" width="40" height="6" rx="3" fill="#e6cfc4"/><rect x="-26" y="78" width="46" height="6" rx="3" fill="#e6cfc4"/></g>
+        <g transform="translate(408 74) rotate(6)"><rect x="-4" y="-6" width="8" height="12" rx="2" fill="#f0b93a"/><rect x="-38" y="6" width="76" height="100" rx="10" fill="#0f5a3a"/><rect x="-6" y="6" width="12" height="100" fill="#f0b93a"/><rect x="-38" y="50" width="76" height="12" fill="#f0b93a"/></g>
+        <g transform="translate(510 50) rotate(-6)"><rect x="-4" y="-6" width="8" height="12" rx="2" fill="#f0b93a"/><rect x="-34" y="6" width="68" height="92" rx="10" fill="#fff"/><rect x="-34" y="6" width="68" height="28" rx="10" fill="#b07d12"/><rect x="-34" y="24" width="68" height="10" fill="#b07d12"/><rect x="-22" y="46" width="44" height="6" rx="3" fill="#e6cfc4"/><rect x="-22" y="60" width="34" height="6" rx="3" fill="#e6cfc4"/></g>
+      </g>
+      <g>
+        <rect x="110" y="196" width="96" height="54" rx="6" fill="#0f5a3a"/><rect x="152" y="196" width="12" height="54" fill="#f0b93a"/><rect x="104" y="186" width="108" height="16" rx="4" fill="#0b4a30"/><path d="M158 186 q-26 -22 -30 -2 q14 6 30 2 q16 4 30 -2 q-4 -20 -30 2z" fill="#f0b93a"/>
+        <rect x="236" y="206" width="70" height="44" rx="6" fill="#fff"/><rect x="266" y="206" width="10" height="44" fill="#c4122f"/><rect x="232" y="198" width="78" height="13" rx="4" fill="#f3e6df"/>
+        <rect x="330" y="176" width="120" height="74" rx="6" fill="#f0b93a"/><rect x="384" y="176" width="12" height="74" fill="#7c0a1d"/><rect x="324" y="164" width="132" height="18" rx="4" fill="#d9a128"/><path d="M390 164 q-30 -26 -34 -2 q16 6 34 2 q18 4 34 -2 q-4 -24 -34 2z" fill="#7c0a1d"/>
+      </g>
+    </svg>
+  </div>
+  <nav class="wrap" id="nav">
+    <a href="#home">진행 안내</a>
+    <a href="#join">카드 쓰기</a>
+    <a href="#draw">카드 뽑기</a>
+    <a href="#my">내 페이지</a>
+    <a href="#reveal">성탄 공개</a>
+    <a href="#history">지난 기록</a>
+    <a href="#admin">관리자</a>
+  </nav>
+</header>
+
+<main class="band">
+<div class="wrap">
+<div class="msg" id="net" role="alert" style="margin:0 0 16px"></div>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="steps" id="steps"></div>
+  <p class="hint" id="schedNote"></p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="panel">
+      <h2>지금은 <span id="stageName"></span> 단계예요</h2>
+      <div class="stats" id="homeStats"></div>
+      <p id="stageHelp"></p>
+      <div class="row" id="homeCta"></div>
+    </div>
+    <div class="panel">
+      <h2>이렇게 진행돼요</h2>
+      <ol>
+        <li><b>카드 쓰기</b> · 이름과 비밀번호 4자리, 그리고 나를 알아볼 수 있는 특징 세 가지를 적어요. 이름은 성탄절 전까지 아무에게도 보이지 않아요.</li>
+        <li><b>카드 뽑기</b> · 신청이 마감되면 엎어진 카드 중 하나를 골라 뒤집어요. 내 카드는 절대 나오지 않고, 한 사람에게 선물이 두 개 몰리지도 않아요. 늦게 와도 카드를 내면 함께할 수 있어요.</li>
+        <li><b>선물 준비</b> · 특징을 보고 그 사람이 누구인지 추리하며 선물을 준비해요. 익명 응원 쪽지도 보낼 수 있어요.</li>
+        <li><b>성탄 공개</b> · 교환식 날 관리자가 공개 버튼을 누르면 누가 누구의 산타였는지 한 줄로 이어서 보여줘요.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="view" id="v-join" hidden>
+  <h2 class="title">나의 특징 카드 쓰기</h2>
+  <p class="lead">카드에는 이름이 나오지 않아요. 뽑은 사람이 특징만 보고 누구인지 맞혀야 하니, 너무 쉽지도 어렵지도 않게 적어 주세요.</p>
+  <div class="grid2">
+    <form class="panel" id="joinForm" autocomplete="off">
+      <label for="jName">이름 (성탄절에 공개돼요)</label>
+      <input id="jName" maxlength="20" required placeholder="예: 김은혜">
+      <label for="jPin">비밀번호 숫자 4자리</label>
+      <input id="jPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="다시 들어올 때 필요해요">
+      <label for="jT1">나를 알아볼 수 있는 특징 세 가지</label>
+      <input id="jT1" maxlength="60" required placeholder="예: 찬양팀에서 건반을 쳐요">
+      <input id="jT2" maxlength="60" required placeholder="예: 늘 동그란 안경을 써요" style="margin-top:8px">
+      <input id="jT3" maxlength="60" required placeholder="예: 커피보다 유자차를 좋아해요" style="margin-top:8px">
+      <label for="jLike">좋아하는 것 (색, 간식, 취미)</label>
+      <input id="jLike" maxlength="80" placeholder="예: 초록색, 초코과자, 뜨개질">
+      <label for="jWish">받고 싶은 선물</label>
+      <input id="jWish" maxlength="80" placeholder="예: 따뜻한 수면양말, 다이어리">
+      <label for="jAvoid">피해 주면 좋은 것</label>
+      <input id="jAvoid" maxlength="80" placeholder="예: 향이 강한 것, 견과류 알레르기">
+      <label for="jNote">나의 산타에게 한마디</label>
+      <textarea id="jNote" maxlength="120" placeholder="예: 무엇이든 감사히 받을게요!"></textarea>
+      <label>카드 색</label>
+      <div class="pills" id="jColor"></div>
+      <div class="row"><button class="pri" type="submit" id="jSubmit">카드 제출하기</button></div>
+      <div class="msg" id="jMsg" role="status"></div>
+    </form>
+    <div>
+      <p class="hint" style="margin:0 0 8px">미리보기 · 뽑는 사람에게는 이렇게 보여요</p>
+      <div id="jPreview"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DRAW -->
+<section class="view" id="v-draw" hidden>
+  <h2 class="title">카드 뽑기</h2>
+  <p class="lead">이름과 비밀번호를 넣고 마음에 드는 카드 한 장을 골라 뒤집어 보세요. 한 번 뽑은 카드는 바꿀 수 없어요.</p>
+  <div class="grid2">
+    <div class="panel">
+      <form id="drawLogin" autocomplete="off">
+        <label for="dName">이름</label><input id="dName" maxlength="20" required>
+        <label for="dPin">비밀번호 4자리</label><input id="dPin" inputmode="numeric" maxlength="4" required>
+        <div class="row"><button class="pri" type="submit">카드 섞기</button></div>
+      </form>
+      <div class="msg" id="dMsg" role="status"></div>
+      <div id="deckWrap" hidden>
+        <p style="margin:16px 0 0"><b id="dWho"></b>님, 한 장을 골라 주세요.</p>
+        <div class="deck shuffle" id="deck"></div>
+      </div>
+    </div>
+    <div id="drawResult"><div class="panel"><h2>아직 뽑지 않았어요</h2><p>뽑은 카드는 여기에 나타나고, 내 페이지에서 언제든 다시 볼 수 있어요.</p></div></div>
+  </div>
+</section>
+
+<!-- MY -->
+<section class="view" id="v-my" hidden>
+  <h2 class="title">내 페이지</h2>
+  <p class="lead">내가 뽑은 카드를 다시 보고, 선물 준비를 체크하고, 익명 쪽지를 주고받아요.</p>
+  <form class="panel" id="myLogin" autocomplete="off" style="max-width:520px">
+    <label for="mName">이름</label><input id="mName" maxlength="20" required>
+    <label for="mPin">비밀번호 4자리</label><input id="mPin" inputmode="numeric" maxlength="4" required>
+    <div class="row"><button class="pri" type="submit">들어가기</button></div>
+    <div class="msg" id="mMsg" role="status"></div>
+  </form>
+  <div id="myBody" hidden>
+    <div class="row" style="margin:0 0 16px"><b id="myHello"></b><button class="sec x" type="button" id="myOut">나가기</button></div>
+    <div class="grid2">
+      <div>
+        <h3 style="font-size:24px;margin-bottom:10px">내가 선물할 사람</h3>
+        <div id="myTarget"></div>
+        <div class="panel" style="margin-top:16px" id="myReadyBox">
+          <h3 style="font-size:22px">선물 준비</h3>
+          <div class="row"><button class="grn" type="button" id="myReady"></button></div>
+          <label for="myNoteTxt">이 분에게 익명 응원 쪽지 보내기</label>
+          <textarea id="myNoteTxt" maxlength="150" placeholder="예: 늘 웃으며 인사해 줘서 고마워요!"></textarea>
+          <div class="row"><button class="pri" type="button" id="mySend">쪽지 보내기</button></div>
+          <div class="msg" id="myNoteMsg" role="status"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3 style="font-size:22px">나에게 온 익명 쪽지</h3>
+          <div class="notes" id="myNotes"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h3 style="font-size:22px">나의 산타는 누구일까?</h3>
+          <p class="hint">성탄절 공개 때 맞혔는지 알려드려요.</p>
+          <label for="myGuess">예상하는 이름</label>
+          <input id="myGuess" maxlength="20">
+          <div class="row"><button class="sec" type="button" id="myGuessBtn">추측 저장</button></div>
+          <div id="myGiver"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h3 style="font-size:22px">내 카드</h3>
+          <div id="myOwn"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVEAL -->
+<section class="view" id="v-reveal" hidden>
+  <h2 class="title">성탄 공개</h2>
+  <div id="revealBody"></div>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="v-history" hidden>
+  <h2 class="title">지난 기록</h2>
+  <p class="lead">해마다 공개가 끝나면 그 해의 선물 사슬이 여기에 남아요.</p>
+  <div id="histBody"></div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin" hidden>
+  <h2 class="title">관리자</h2>
+  <form class="panel" id="admLogin" style="max-width:520px" autocomplete="off">
+    <label for="aCode">관리자 코드</label><input id="aCode" type="password" required>
+    <div class="row"><button class="pri" type="submit">들어가기</button></div>
+    <div class="msg" id="aMsg" role="status"></div>
+  </form>
+  <div id="admBody" hidden>
+    <div class="steps" id="admSteps"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="panel">
+        <h2>진행 버튼</h2>
+        <div class="stats" id="admStats"></div>
+        <div class="row">
+          <button class="pri" type="button" id="aStart">신청 마감하고 뽑기 시작</button>
+          <button class="grn" type="button" id="aReveal">성탄 공개하기</button>
+        </div>
+        <div class="row" id="aLinkRow" hidden>
+          <button class="pri" type="button" id="aLink">대기 중인 사람 연결하기</button>
+        </div>
+        <div class="row">
+          <button class="sec" type="button" id="aArchive">올해 기록 저장하고 새 해 시작</button>
+          <button class="sec" type="button" id="aReset">모두 지우고 처음부터</button>
+        </div>
+        <div class="msg" id="aDo" role="status"></div>
+        <p class="hint">뽑기를 시작하면 모든 사람이 한 줄로 이어지게 짝이 정해져요. 그래서 자기 카드를 뽑거나, 마지막 사람이 남는 일이 생기지 않아요.</p>
+        <p class="hint">늦게 온 사람은 아직 카드를 안 뒤집은 사람의 짝 사이에 자동으로 들어가요. 모두가 이미 뽑았다면 '연결 대기'로 표시되고, 연결 버튼을 누르면 아직 선물을 준비하지 않은 사람의 짝 사이에 들어가요. 그 사람에게는 선물할 사람이 바뀌었다고 알려 줘요.</p>
+      </div>
+      <div class="panel">
+        <h2>일정</h2>
+        <label for="aJoin">카드 쓰기 마감</label><input id="aJoin" type="date">
+        <label for="aDay">교환식 날</label><input id="aDay" type="date">
+        <div class="row"><button class="sec" type="button" id="aSaveDates">일정 저장</button></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>참가자 <span id="aCount"></span></h2>
+      <div class="scroll"><table><thead><tr><th>이름</th><th>뽑기</th><th>선물 준비</th><th>관리</th></tr></thead><tbody id="aList"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>성탄 선물교환식 · 이름과 비밀번호는 다시 들어올 때만 쓰여요.</p>
+    <p>모든 기록은 안전하게 저장돼요. 비밀번호를 잊었다면 관리자에게 말해 주세요.</p>
+  </div>
+</footer>
+
+<script>
+{
+/* ---------- data layer: Supabase RPC (all rules live in the database functions) ---------- */
+const CFG={url:'https://kxwwvuuvwegectustuma.supabase.co',key:'sb_publishable_4bU28j_1uycBj0qLfZ263A_u3amik8D'};
+const COLORS=[['red','빨강'],['green','초록'],['gold','금색'],['snow','겨울 하늘']];
+const pad=n=>String(n).padStart(2,'0');
+const WAIT='늦게 참가하셔서 지금은 연결을 기다리고 있어요. 관리자가 연결하면 바로 뽑을 수 있어요.';
+async function rpc(fn,args){
+  if(CFG.url.startsWith('__'))throw '아직 데이터베이스가 연결되지 않았어요.';
+  const h={'Content-Type':'application/json',apikey:CFG.key};
+  if(CFG.key.startsWith('eyJ'))h.Authorization='Bearer '+CFG.key;
+  let r;
+  try{r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})})}
+  catch(e){throw '인터넷 연결을 확인해 주세요.'}
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok){console.error(fn,r.status,d);throw '잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요.'}
+  if(d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.error==='string')throw d.error;
+  return d;
+}
+const cred=(n,p)=>({p_name:String(n||'').trim(),p_pin:String(p||'').trim()});
+let admCode='';
+const api={
+  state:()=>rpc('get_state'),
+  register:f=>rpc('register',{p_name:f.name,p_pin:f.pin,p_traits:f.traits,p_like:f.like,p_wish:f.wish,p_avoid:f.avoid,p_note:f.note,p_color:f.color}),
+  draw:(n,p)=>rpc('draw',cred(n,p)),
+  me:(n,p)=>rpc('me',cred(n,p)),
+  ready:(n,p,v)=>rpc('set_ready',{...cred(n,p),p_ready:!!v}),
+  note:(n,p,t)=>rpc('send_note',{...cred(n,p),p_text:t}),
+  guess:(n,p,g)=>rpc('set_guess',{...cred(n,p),p_guess:g}),
+  pairs:()=>rpc('pairs'),
+  history:async()=>(await rpc('history'))||[],
+  admin:{
+    check:async c=>{await rpc('admin_check',{p_code:c});admCode=c},
+    list:async()=>(await rpc('admin_list',{p_code:admCode}))||[],
+    start:()=>rpc('admin_start',{p_code:admCode}),
+    link:async()=>((await rpc('admin_link',{p_code:admCode}))||{}).moved||[],
+    reveal:()=>rpc('admin_reveal',{p_code:admCode}),
+    archive:()=>rpc('admin_archive',{p_code:admCode}),
+    remove:id=>rpc('admin_remove',{p_code:admCode,p_id:id}),
+    dates:(j,d)=>rpc('admin_dates',{p_code:admCode,p_join:j||null,p_day:d||null}),
+    reset:()=>rpc('admin_reset',{p_code:admCode}),
+    resetPin:async id=>(await rpc('admin_reset_pin',{p_code:admCode,p_id:id})).pin
+  }
+};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(el,t,ok)=>{el.textContent=t;el.className='msg show'+(ok?' ok':'')};
+const fmt=d=>{if(!d)return '';const[y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return m+'월 '+dd+'일 ('+w+')'};
+const STAGES={join:'카드 쓰기',draw:'뽑기와 선물 준비',reveal:'성탄 공개'};
+const cardHTML=(c,label)=>`<article class="gc c-${esc(c.color||'red')}"><div class="top"><h3>${esc(label||'특징 카드')}</h3><em>${c.no?'No. '+esc(pad(c.no)):'새 카드'}</em></div><div class="body">
+ <ol>${(c.traits||[]).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')||'<li>특징을 적으면 여기에 보여요</li>'}</ol>
+ <dl>${c.like?`<dt>좋아하는 것</dt><dd>${esc(c.like)}</dd>`:''}${c.wish?`<dt>받고 싶은 선물</dt><dd>${esc(c.wish)}</dd>`:''}${c.avoid?`<dt>피해 주세요</dt><dd>${esc(c.avoid)}</dd>`:''}</dl>
+ ${c.note?`<div class="note">“${esc(c.note)}”</div>`:''}</div></article>`;
+
+/* ---------- views ---------- */
+async function stepsHTML(){
+  const s=await api.state();const order=['join','draw','ready','reveal'];
+  const cur=s.stage==='draw'?1:s.stage==='reveal'?3:0;
+  const items=[['카드 쓰기','~ '+fmt(s.joinUntil)],['카드 뽑기','신청 마감 후'],['선물 준비','뽑은 날부터'],['성탄 공개',fmt(s.day)]];
+  return items.map((it,i)=>`<div class="step ${i===cur||(cur===1&&i===2)?'now':i<cur?'done':''}"><b>${it[0]}</b><small>${esc(it[1])}</small></div>`).join('');
+}
+async function home(){
+  const s=await api.state();
+  $('#steps').innerHTML=await stepsHTML();
+  
+  $('#stageName').textContent=STAGES[s.stage];
+  $('#homeStats').innerHTML=`<div><b class="big">${s.total}</b><span>참가자</span></div><div><b class="big">${s.drawn}</b><span>카드 뽑음</span></div><div><b class="big">${s.ready}</b><span>선물 준비 끝</span></div>`;
+  const help={join:'아직 카드를 안 쓰셨다면 지금 써 주세요. '+fmt(s.joinUntil)+'까지 받아요.',draw:'카드를 뽑고, 특징을 보며 선물을 준비해 주세요. 아직 카드를 안 쓰셨어도 지금 쓰면 함께할 수 있어요. 교환식은 '+fmt(s.day)+'이에요.',reveal:'누가 누구의 산타였는지 공개됐어요!'}[s.stage];
+  $('#stageHelp').textContent=help;
+  const cta={join:[['#join','카드 쓰러 가기','pri']],draw:[['#draw','카드 뽑으러 가기','pri'],['#join','늦게 참가하기','sec'],['#my','내 페이지','sec']],reveal:[['#reveal','공개 보러 가기','pri']]}[s.stage];
+  $('#homeCta').innerHTML=cta.map(c=>`<a href="${c[0]}"><button class="${c[2]}" type="button" tabindex="-1">${c[1]}</button></a>`).join('');
+}
+/* join */
+$('#jColor').innerHTML=COLORS.map((c,i)=>`<label class="c-${c[0]}"><input type="radio" name="jc" value="${c[0]}" ${i?'':'checked'}><span>${c[1]}</span></label>`).join('');
+const jv=()=>({name:$('#jName').value.trim(),pin:$('#jPin').value.trim(),traits:[$('#jT1').value.trim(),$('#jT2').value.trim(),$('#jT3').value.trim()],like:$('#jLike').value.trim(),wish:$('#jWish').value.trim(),avoid:$('#jAvoid').value.trim(),note:$('#jNote').value.trim(),color:(document.querySelector('[name=jc]:checked')||{}).value||'red'});
+const jprev=()=>{$('#jPreview').innerHTML=cardHTML({...jv(),no:0})};
+$('#joinForm').addEventListener('input',jprev);
+$('#joinForm').addEventListener('submit',async e=>{e.preventDefault();
+  try{const r=await api.register(jv());
+    const extra=r.late==='linked'?' 뽑기가 이미 시작돼서 바로 카드를 뽑을 수 있어요.':r.late==='waiting'?' 모두 이미 카드를 뽑아서, 관리자가 연결해 주면 뽑을 수 있어요.':'';
+    say($('#jMsg'),'제출됐어요! 카드 번호 No. '+pad(r.no)+'. 비밀번호를 꼭 기억해 주세요.'+extra,true);e.target.reset();jprev()}
+  catch(err){say($('#jMsg'),err)}});
+async function join(){const s=await api.state();$('#jSubmit').disabled=s.stage==='reveal';
+  if(s.stage==='reveal')say($('#jMsg'),'올해 교환식은 공개가 끝났어요. 내년에 다시 만나요!');
+  else if(s.stage==='draw')say($('#jMsg'),'뽑기가 이미 시작됐지만 늦게 참가해도 괜찮아요. 카드를 내면 자동으로 짝에 끼워 드려요.',true);
+  else $('#jMsg').className='msg';jprev()}
+/* draw */
+let dCred=null;
+$('#drawLogin').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('#dName').value,pin=$('#dPin').value;
+  try{const m=await api.me(name,pin);
+    if(m.stage==='join')throw '아직 신청 기간이에요. 마감 후에 뽑을 수 있어요.';
+    if(m.waiting)throw WAIT;
+    if(m.drawn){say($('#dMsg'),'이미 카드를 뽑으셨어요. 오른쪽에서 다시 확인하세요.',true);showDrawn(m.target);$('#deckWrap').hidden=true;return}
+    dCred={name,pin};$('#dMsg').className='msg';$('#dWho').textContent=m.name;
+    const s=await api.state();const n=Math.max(3,s.total-s.drawn);
+    $('#deck').innerHTML=Array.from({length:n},(_,i)=>`<button class="back" type="button" aria-label="${i+1}번째 카드 뒤집기"></button>`).join('');
+    $('#deck').className='deck shuffle';$('#deckWrap').hidden=false;
+  }catch(err){say($('#dMsg'),err)}});
+$('#deck').addEventListener('click',async e=>{const b=e.target.closest('.back');if(!b||!dCred)return;
+  $('#deck').className='deck';[...$('#deck').children].forEach(x=>x.disabled=true);
+  b.classList.add('flip');
+  try{const c=await api.draw(dCred.name,dCred.pin);setTimeout(()=>{showDrawn(c);b.textContent='No.'+pad(c.no)},300);dCred=null}
+  catch(err){say($('#dMsg'),err)}});
+function showDrawn(c){$('#drawResult').innerHTML=`<p class="hint" style="margin:0 0 8px">내가 선물할 사람의 카드예요. 누구인지는 성탄절까지 비밀!</p>`+cardHTML(c,'내가 선물할 사람')+`<div class="row"><a href="#my"><button class="sec" type="button" tabindex="-1">내 페이지에서 준비 체크하기</button></a></div>`}
+function drawView(){$('#deckWrap').hidden=true;$('#dMsg').className='msg'}
+/* my */
+let mCred=null;
+try{const c=JSON.parse(sessionStorage.getItem('xmas-me'));if(c)mCred=c}catch(e){}
+$('#myLogin').addEventListener('submit',async e=>{e.preventDefault();
+  try{const c={name:$('#mName').value,pin:$('#mPin').value};await api.me(c.name,c.pin);mCred=c;try{sessionStorage.setItem('xmas-me',JSON.stringify(c))}catch(e){}my()}
+  catch(err){say($('#mMsg'),err)}});
+$('#myOut').addEventListener('click',()=>{mCred=null;try{sessionStorage.removeItem('xmas-me')}catch(e){}my()});
+async function my(){
+  if(!mCred){$('#myLogin').hidden=false;$('#myBody').hidden=true;return}
+  let m;try{m=await api.me(mCred.name,mCred.pin)}catch(e){if(/비밀번호|잠겼/.test(String(e))){mCred=null;try{sessionStorage.removeItem('xmas-me')}catch(_){}return my()}throw e}
+  $('#myLogin').hidden=true;$('#myBody').hidden=false;
+  $('#myHello').textContent=m.name+'님, 반가워요';
+  const chg=m.changed&&m.target?'<div class="msg show" style="margin:0 0 12px">늦게 온 참가자를 연결하면서 선물할 사람이 바뀌었어요. 아래 새 카드를 확인해 주세요.</div>':'';
+  $('#myTarget').innerHTML=chg+(m.target?cardHTML(m.target,m.targetName?m.targetName+'님의 카드':'내가 선물할 사람'):`<div class="panel"><p>${m.waiting?WAIT:m.stage==='join'?'신청이 마감되면 카드를 뽑을 수 있어요.':'아직 카드를 안 뽑으셨어요.'}</p>${m.stage!=='join'&&!m.waiting?'<a href="#draw"><button class="pri" type="button" tabindex="-1">카드 뽑으러 가기</button></a>':''}</div>`);
+  $('#myReadyBox').hidden=!m.target;
+  $('#myReady').textContent=m.ready?'선물 준비 끝 (취소하려면 누르기)':'선물 준비 다 했어요';
+  $('#myReady').dataset.v=m.ready?'1':'';
+  $('#myNotes').innerHTML=m.notes.length?m.notes.map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="hint">아직 받은 쪽지가 없어요.</p>';
+  $('#myGuess').value=m.guess||'';
+  $('#myGiver').innerHTML=m.giver?`<div class="msg show ok">나의 산타는 <b>${esc(m.giver)}</b>님이었어요! ${m.guess?(m.guess.trim()===m.giver?'정확히 맞히셨어요.':'아쉽게도 추측은 '+esc(m.guess)+'님이었네요.'):''}</div>`:'';
+  $('#myOwn').innerHTML=cardHTML(m.own,'내 카드');
+}
+$('#myReady').addEventListener('click',async e=>{try{await api.ready(mCred.name,mCred.pin,!e.target.dataset.v)}catch(err){say($('#myNoteMsg'),err)}my()});
+$('#mySend').addEventListener('click',async()=>{const t=$('#myNoteTxt').value.trim();if(!t)return say($('#myNoteMsg'),'쪽지 내용을 적어 주세요.');try{await api.note(mCred.name,mCred.pin,t);$('#myNoteTxt').value='';say($('#myNoteMsg'),'익명으로 보냈어요.',true)}catch(err){say($('#myNoteMsg'),err)}});
+$('#myGuessBtn').addEventListener('click',async()=>{try{await api.guess(mCred.name,mCred.pin,$('#myGuess').value.trim());say($('#myNoteMsg'),'추측을 저장했어요.',true)}catch(err){say($('#myNoteMsg'),err)}});
+/* reveal */
+const chainHTML=p=>`<div class="chain">${p.map(x=>`<div><span><b>${esc(x[0])}</b></span><i>→</i><span>${esc(x[1])}</span></div>`).join('')}</div>`;
+async function reveal(){const p=await api.pairs();const s=await api.state();
+  $('#revealBody').innerHTML=p?`<p class="lead">${s.year}년 선물은 이렇게 한 줄로 이어졌어요. 왼쪽 사람이 오른쪽 사람의 산타였어요.</p>`+chainHTML(p):
+  `<div class="panel"><h2>${fmt(s.day)}에 공개돼요</h2><p>교환식 날 관리자가 공개 버튼을 누르면 여기에 선물 사슬이 나타나요. 지금 볼 수 있는 사람은 아무도 없어요.</p></div>`}
+async function history(){const h=await api.history();
+  $('#histBody').innerHTML=h.length?h.map(y=>`<details class="panel" style="margin-bottom:12px" ${y===h[0]?'open':''}><summary style="cursor:pointer"><b style="font-family:Jua;font-size:24px">${esc(y.year)}년</b> · ${esc(fmt(y.day))} · ${y.pairs.length}명</summary><div style="margin-top:12px">${chainHTML(y.pairs)}</div></details>`).join(''):'<div class="panel"><p>아직 저장된 기록이 없어요.</p></div>';
+}
+/* admin */
+let adm=false;
+$('#admLogin').addEventListener('submit',async e=>{e.preventDefault();try{await api.admin.check($('#aCode').value);adm=true;admin()}catch(err){say($('#aMsg'),err)}});
+async function admin(){
+  $('#admLogin').hidden=adm;$('#admBody').hidden=!adm;if(!adm)return;
+  const s=await api.state();const l=await api.admin.list();
+  $('#admSteps').innerHTML=await stepsHTML();
+  $('#admStats').innerHTML=`<div><b class="big">${s.total}</b><span>참가자</span></div><div><b class="big">${s.total-s.drawn}</b><span>아직 안 뽑음</span></div><div><b class="big">${s.total-s.ready}</b><span>준비 전</span></div>`+(s.waiting?`<div><b class="big">${s.waiting}</b><span>연결 대기</span></div>`:'');
+  $('#aStart').disabled=s.stage!=='join';$('#aReveal').disabled=s.stage!=='draw';$('#aArchive').disabled=s.stage!=='reveal';
+  $('#aLinkRow').hidden=!s.waiting;
+  $('#aJoin').value=s.joinUntil;$('#aDay').value=s.day;$('#aCount').textContent=l.length+'명';
+  $('#aList').innerHTML=l.map(p=>`<tr><td>${esc(p.name)}</td><td><span class="tag ${p.drawn?'y':''}">${p.waiting?'연결 대기':p.drawn?'뽑음':'아직'}</span></td><td><span class="tag ${p.ready?'y':''}">${p.ready?'준비 끝':'준비 중'}</span></td><td><button class="sec x" type="button" data-pin="${esc(p.id)}" data-name="${esc(p.name)}">비밀번호 재설정</button> ${s.stage==='join'?`<button class="sec x" type="button" data-del="${esc(p.id)}">빼기</button>`:''}</td></tr>`).join('');
+}
+const confirmArm=(btn,fn,msg)=>btn.addEventListener('click',async()=>{
+  if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.dataset.t=btn.textContent;btn.textContent='한 번 더 누르면 실행돼요';setTimeout(()=>{if(btn.dataset.arm==='1'){btn.dataset.arm='';btn.textContent=btn.dataset.t}},4000);return}
+  btn.dataset.arm='';btn.textContent=btn.dataset.t;
+  try{await fn();say($('#aDo'),msg,true)}catch(err){say($('#aDo'),err)}admin();route()});
+confirmArm($('#aStart'),api.admin.start,'짝이 정해졌어요. 이제 모두 카드를 뽑을 수 있어요.');
+confirmArm($('#aReveal'),api.admin.reveal,'공개됐어요! 성탄 공개 탭을 함께 보세요.');
+$('#aLink').addEventListener('click',async()=>{try{const moved=await api.admin.link();
+  say($('#aDo'),'연결했어요.'+(moved.length?' 선물할 사람이 바뀐 분: '+moved.join(', ')+'. 내 페이지에 안내가 떠요.':''),true)}catch(err){say($('#aDo'),err)}admin()});
+confirmArm($('#aArchive'),api.admin.archive,'올해 기록을 저장했어요. 새 해 카드 신청이 열렸어요.');
+confirmArm($('#aReset'),api.admin.reset,'올해 카드와 짝, 쪽지를 모두 지우고 카드 쓰기 단계로 돌아갔어요.');
+$('#aSaveDates').addEventListener('click',async()=>{try{await api.admin.dates($('#aJoin').value,$('#aDay').value);say($('#aDo'),'일정을 저장했어요.',true)}catch(err){say($('#aDo'),err)}admin()});
+$('#aList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  try{if(b.dataset.del){await api.admin.remove(b.dataset.del);admin()}
+    else if(b.dataset.pin){const pin=await api.admin.resetPin(b.dataset.pin);say($('#aDo'),b.dataset.name+'님의 새 비밀번호는 '+pin+' 이에요. 본인에게 알려 주세요.',true)}}
+  catch(err){say($('#aDo'),err)}});
+
+/* router */
+const VIEWS={home,join,draw:drawView,my,reveal,history,admin};
+function route(){
+  const v=(location.hash||'#home').slice(1);const name=VIEWS[v]?v:'home';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+name);
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+name));
+  Promise.resolve(VIEWS[name]()).then(()=>{$('#net').className='msg'}).catch(e=>say($('#net'),typeof e==='string'?e:'불러오지 못했어요. 새로고침해 주세요.'));
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
