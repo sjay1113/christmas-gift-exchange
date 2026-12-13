@@ -271,6 +271,10 @@ footer p{margin:4px 0}
   </form>
   <div id="myBody" hidden>
     <div class="row" style="margin:0 0 16px"><b id="myHello"></b><button class="sec x" type="button" id="myOut">나가기</button></div>
+    <div class="msg show ok" id="myJoinNote" hidden style="margin:0 0 16px">
+      카드 뽑기가 시작되기 전까지는 내 카드를 고칠 수 있어요.
+      <div class="row" style="margin-top:8px"><button class="grn" type="button" id="myEditGo">내 카드 수정하기</button></div>
+    </div>
     <div class="grid2">
       <div>
         <h3 style="font-size:24px;margin-bottom:10px">내가 선물할 사람</h3>
@@ -308,9 +312,25 @@ footer p{margin:4px 0}
           <div class="row"><button class="sec" type="button" id="myGuessBtn">추측 저장</button></div>
           <div id="myGiver"></div>
         </div>
-        <div class="panel" style="margin-top:16px">
+        <div class="panel" style="margin-top:16px" id="myOwnBox">
           <h3 style="font-size:22px">내 카드</h3>
           <div id="myOwn"></div>
+          <div class="row" id="myEditRow" hidden><button class="sec" type="button" id="myEditBtn">내 카드 수정하기</button></div>
+          <form id="myEdit" hidden autocomplete="off">
+            <p class="hint">고친 내용은 위 카드에 바로 미리 보여요. 이름과 비밀번호는 바꿀 수 없어요.</p>
+            <label for="eT1">나를 알아볼 수 있는 특징 세 가지</label>
+            <input id="eT1" maxlength="60" required>
+            <input id="eT2" maxlength="60" required style="margin-top:8px">
+            <input id="eT3" maxlength="60" required style="margin-top:8px">
+            <label for="eLike">좋아하는 것 (색, 간식, 취미)</label><input id="eLike" maxlength="80">
+            <label for="eWish">받고 싶은 선물</label><input id="eWish" maxlength="80">
+            <label for="eAvoid">피해 주면 좋은 것</label><input id="eAvoid" maxlength="80">
+            <label for="eNote">나의 산타에게 한마디</label><textarea id="eNote" maxlength="120"></textarea>
+            <label>카드 색</label>
+            <div class="pills" id="eColor"></div>
+            <div class="row"><button class="pri" type="submit" id="eSave">고친 내용 저장</button><button class="sec" type="button" id="eCancel">취소</button></div>
+          </form>
+          <div class="msg" id="eMsg" role="status"></div>
         </div>
       </div>
     </div>
@@ -431,6 +451,7 @@ const api={
   ready:(n,p,v)=>rpc('set_ready',{...cred(n,p),p_ready:!!v}),
   note:(n,p,t)=>rpc('send_note',{...cred(n,p),p_text:t}),
   guess:(n,p,g)=>rpc('set_guess',{...cred(n,p),p_guess:g}),
+  update:(n,p,f)=>rpc('update_card',{...cred(n,p),p_traits:f.traits,p_like:f.like,p_wish:f.wish,p_avoid:f.avoid,p_note:f.note,p_color:f.color}),
   pairs:()=>rpc('pairs'),
   history:async()=>(await rpc('history'))||[],
   admin:{
@@ -485,7 +506,7 @@ $('#joinForm').addEventListener('input',jprev);
 $('#joinForm').addEventListener('submit',async e=>{e.preventDefault();
   try{const r=await api.register(jv());
     const extra=r.late==='linked'?' 뽑기가 이미 시작돼서 바로 카드를 뽑을 수 있어요.':r.late==='waiting'?' 모두 이미 카드를 뽑아서, 관리자가 연결해 주면 뽑을 수 있어요.':'';
-    say($('#jMsg'),'제출됐어요! 카드 번호 No. '+pad(r.no)+'. 비밀번호를 꼭 기억해 주세요.'+extra,true);e.target.reset();jprev()}
+    say($('#jMsg'),'제출됐어요! 카드 번호 No. '+pad(r.no)+'. 비밀번호를 꼭 기억해 주세요.'+extra+(r.late?'':' 잘못 적었다면 카드 뽑기 전까지 내 페이지에서 고칠 수 있어요.'),true);e.target.reset();jprev()}
   catch(err){say($('#jMsg'),err)}});
 async function join(){const s=await api.state();$('#jSubmit').disabled=s.stage==='reveal';
   if(s.stage==='reveal')say($('#jMsg'),'올해 교환식은 공개가 끝났어요. 내년에 다시 만나요!');
@@ -535,8 +556,33 @@ async function my(){
   $('#myNotes').innerHTML=m.notes.length?m.notes.map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="hint">아직 받은 쪽지가 없어요.</p>';
   $('#myGuess').value=m.guess||'';
   $('#myGiver').innerHTML=m.giver?`<div class="msg show ok">나의 산타는 <b>${esc(m.giver)}</b>님이었어요! ${m.guess?(m.guess.trim()===m.giver?'정확히 맞히셨어요.':'아쉽게도 추측은 '+esc(m.guess)+'님이었네요.'):''}</div>`:'';
-  $('#myOwn').innerHTML=cardHTML(m.own,'내 카드');
+  myLast=m;
+  const canEdit=m.stage==='join';
+  $('#myJoinNote').hidden=!canEdit;$('#myEditRow').hidden=!canEdit||!$('#myEdit').hidden;
+  if(!canEdit)$('#myEdit').hidden=true;
+  if($('#myEdit').hidden)$('#myOwn').innerHTML=cardHTML(m.own,'내 카드');
 }
+/* edit my own card until the draw starts */
+let myLast=null;
+$('#eColor').innerHTML=COLORS.map(c=>`<label class="c-${c[0]}"><input type="radio" name="ec" value="${c[0]}"><span>${c[1]}</span></label>`).join('');
+const ev=()=>({traits:[$('#eT1').value.trim(),$('#eT2').value.trim(),$('#eT3').value.trim()],like:$('#eLike').value.trim(),wish:$('#eWish').value.trim(),avoid:$('#eAvoid').value.trim(),note:$('#eNote').value.trim(),color:(document.querySelector('[name=ec]:checked')||{}).value||'red'});
+const eprev=()=>{if(myLast)$('#myOwn').innerHTML=cardHTML({...ev(),no:myLast.own.no},'내 카드 (고치는 중)')};
+function openEdit(){
+  if(!myLast)return;const c=myLast.own,t=c.traits||[];
+  $('#eT1').value=t[0]||'';$('#eT2').value=t[1]||'';$('#eT3').value=t[2]||'';
+  $('#eLike').value=c.like||'';$('#eWish').value=c.wish||'';$('#eAvoid').value=c.avoid||'';$('#eNote').value=c.note||'';
+  const r=document.querySelector(`[name=ec][value="${c.color}"]`)||document.querySelector('[name=ec]');r.checked=true;
+  $('#myEdit').hidden=false;$('#myEditRow').hidden=true;$('#eMsg').className='msg';eprev();
+  $('#myOwnBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeEdit(){$('#myEdit').hidden=true;if(myLast){$('#myEditRow').hidden=myLast.stage!=='join';$('#myOwn').innerHTML=cardHTML(myLast.own,'내 카드')}}
+$('#myEditGo').addEventListener('click',openEdit);
+$('#myEditBtn').addEventListener('click',openEdit);
+$('#eCancel').addEventListener('click',closeEdit);
+$('#myEdit').addEventListener('input',eprev);
+$('#myEdit').addEventListener('submit',async e=>{e.preventDefault();
+  try{await api.update(mCred.name,mCred.pin,ev());closeEdit();say($('#eMsg'),'저장했어요! 카드가 고친 내용으로 바뀌었어요.',true);await my()}
+  catch(err){say($('#eMsg'),err)}});
 $('#myReady').addEventListener('click',async e=>{try{await api.ready(mCred.name,mCred.pin,!e.target.dataset.v)}catch(err){say($('#myNoteMsg'),err)}my()});
 $('#mySend').addEventListener('click',async()=>{const t=$('#myNoteTxt').value.trim();if(!t)return say($('#myNoteMsg'),'쪽지 내용을 적어 주세요.');try{await api.note(mCred.name,mCred.pin,t);$('#myNoteTxt').value='';say($('#myNoteMsg'),'익명으로 보냈어요. 받는 사람의 내 페이지에 보여요.',true);my()}catch(err){say($('#myNoteMsg'),err)}});
 $('#myGuessBtn').addEventListener('click',async()=>{try{await api.guess(mCred.name,mCred.pin,$('#myGuess').value.trim());say($('#myNoteMsg'),'추측을 저장했어요.',true)}catch(err){say($('#myNoteMsg'),err)}});
