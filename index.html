@@ -473,7 +473,7 @@ footer .more{display:none}footer .more a{color:#f2d38a}
  .snow,#susp{display:none!important}
 }
 
-#v5intro .es i{font-size:clamp(17px,3.6vw,28px);letter-spacing:.02em;line-height:1;padding-bottom:.12em}
+#v5intro .es i,#cine .es i{font-size:clamp(17px,3.6vw,28px);letter-spacing:.02em;line-height:1;padding-bottom:.12em}
 </style>
 </head>
 <body>
@@ -1439,7 +1439,7 @@ const dres=$('#drawResult');
 if(dres)new MutationObserver(()=>{const b=$('#deck .back.flip'),g=dres.querySelector('.gc');if(!b||!g||b.dataset.cine)return;b.dataset.cine='1';cine(g)}).observe(dres,{childList:true});
 function cine(g){if(calm)return;
   const o=document.createElement('div');o.id='cine';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','내가 뽑은 카드');
-  o.innerHTML='<div class="halo"></div><div class="stage5"><div class="envl"><div class="eb"></div><div class="ec"></div><div class="ef"></div><div class="efl"></div><div class="es"><span class="s1"><i>임</i></span><span class="s2"><i>임</i></span></div></div><div class="gcw"></div></div><p>내가 선물할 사람의 카드예요 · 성탄절까지 비밀</p><button class="pri ok5" type="button">확인했어요</button>';
+  o.innerHTML='<div class="halo"></div><div class="stage5"><div class="envl"><div class="eb"></div><div class="ec"></div><div class="ef"></div><div class="efl"></div><div class="es"><span class="s1"><i>zion</i></span><span class="s2"><i>zion</i></span></div></div><div class="gcw"></div></div><p>내가 선물할 사람의 카드예요 · 성탄절까지 비밀</p><button class="pri ok5" type="button">확인했어요</button>';
   o.querySelector('.gcw').append(g.cloneNode(true));document.body.append(o);
   const env=o.querySelector('.envl');
   setTimeout(()=>{env.classList.add('open');music.chime()},1000);
